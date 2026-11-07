@@ -12,6 +12,19 @@ namespace IntegerRay
 		/// </summary>
 		namespace Curves
 		{
+			namespace Internal
+			{
+				static constexpr uint32_t AnimationProgressToUInt32CurveInput(const scalar_t progress)
+				{
+					return IntegerSignal::FixedPoint::ScalarFraction::UFraction32::Fraction(progress, UINT32_MAX);
+				}
+
+				static constexpr scalar_t UInt32CurveOutputToAnimationProgress(const uint32_t curveOutput)
+				{
+					return IntegerSignal::FixedPoint::ScalarFraction::UFraction32::GetScalar<uint32_t>(curveOutput, UINT32_MAX);
+				}
+			}
+
 			// Linear curve for animating.
 			//using Linear = IntegerSignal::Curves::Template::Curve<scalar_t>;
 			struct Linear : public IAnimatorCurve
@@ -32,7 +45,8 @@ namespace IntegerRay
 
 				virtual scalar_t Get(const scalar_t input) const final
 				{
-					return IntegerSignal::Curves::Power2U32<>::Get(input);
+					return Internal::UInt32CurveOutputToAnimationProgress(
+						IntegerSignal::Curves::Power2U32<>::Get(Internal::AnimationProgressToUInt32CurveInput(input)));
 				}
 			};
 
@@ -43,7 +57,8 @@ namespace IntegerRay
 				virtual ~Power3() = default;
 				virtual scalar_t Get(const scalar_t input) const final
 				{
-					return IntegerSignal::Curves::Power3U32<>::Get(input);
+					return Internal::UInt32CurveOutputToAnimationProgress(
+						IntegerSignal::Curves::Power3U32<>::Get(Internal::AnimationProgressToUInt32CurveInput(input)));
 				}
 			};
 
@@ -54,7 +69,8 @@ namespace IntegerRay
 				virtual ~Root2() = default;
 				virtual scalar_t Get(const scalar_t input) const final
 				{
-					return IntegerSignal::Curves::Root2U32<>::Get(input);
+					return Internal::UInt32CurveOutputToAnimationProgress(
+						IntegerSignal::Curves::Root2U32<>::Get(Internal::AnimationProgressToUInt32CurveInput(input)));
 				}
 			};
 
