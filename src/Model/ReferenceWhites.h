@@ -51,7 +51,7 @@ namespace IntegerRay
 					{
 						IntegerSignal::Trigonometry::angle_t(
 							(uint32_t(hueNumerator) * IntegerSignal::Trigonometry::ANGLE_RANGE) / hueDenominator),
-						IntegerSignal::FixedPoint::ScalarFraction::UFraction16::GetScalar<uint16_t>(
+						IntegerSignal::FixedPoint::ScalarFraction::UFraction16::GetScalarConstexpr<uint16_t>(
 							 saturationNumerator, saturationDenominator),
 						Internal::COMPONENT_MAX
 					}

@@ -28,9 +28,9 @@ namespace IntegerRay
 
 			inline constexpr color_t FromRGB(const uint8_t red, const uint8_t green, const uint8_t blue)
 			{
-				return color_t{ IntegerSignal::FixedPoint::ScalarFraction::UFraction16::GetScalar<uint8_t>(red, UINT8_MAX),
-								IntegerSignal::FixedPoint::ScalarFraction::UFraction16::GetScalar<uint8_t>(green, UINT8_MAX),
-								IntegerSignal::FixedPoint::ScalarFraction::UFraction16::GetScalar<uint8_t>(blue, UINT8_MAX) };
+				return color_t{ IntegerSignal::FixedPoint::ScalarFraction::UFraction16::GetScalarConstexpr<uint8_t>(red, UINT8_MAX),
+								IntegerSignal::FixedPoint::ScalarFraction::UFraction16::GetScalarConstexpr<uint8_t>(green, UINT8_MAX),
+								IntegerSignal::FixedPoint::ScalarFraction::UFraction16::GetScalarConstexpr<uint8_t>(blue, UINT8_MAX) };
 			}
 		}
 
@@ -257,6 +257,14 @@ namespace IntegerRay
 			private:
 				static const Internal::color_t WhitePoint;
 
+				static inline Internal::component_t WhiteRatio(
+					const Internal::component_t channel, const Internal::component_t whitePoint)
+				{
+					if (whitePoint == 0 || channel >= whitePoint)
+						return IntegerSignal::FixedPoint::ScalarFraction::UFraction16::FRACTION_1X;
+					return IntegerSignal::QFormatUnsigned::Scalar::Runtime::GetScalarU16(channel, whitePoint);
+				}
+
 			public:
 				static inline color_t Pack(const Internal::color_t color)
 				{
@@ -265,23 +273,18 @@ namespace IntegerRay
 
 					const internal_component_t white = IntegerSignal::MinValue(
 						IntegerSignal::MinValue(
-							UFraction16::GetScalar<uint16_t>(color.red, WhitePoint.red),
-							UFraction16::GetScalar<uint16_t>(color.green, WhitePoint.green)),
-						UFraction16::GetScalar<uint16_t>(color.blue, WhitePoint.blue));
+							WhiteRatio(color.red, WhitePoint.red),
+							WhiteRatio(color.green, WhitePoint.green)),
+						WhiteRatio(color.blue, WhitePoint.blue));
 
 					const internal_component_t red = internal_component_t(color.red - UFraction16::Fraction(white, WhitePoint.red));
 					const internal_component_t green = internal_component_t(color.green - UFraction16::Fraction(white, WhitePoint.green));
 					const internal_component_t blue = internal_component_t(color.blue - UFraction16::Fraction(white, WhitePoint.blue));
-					component_t channels[RGBW_CHANNEL_COUNT] = {};
-					channels[ChannelOrder::RED_INDEX] = Component(red);
-					channels[ChannelOrder::GREEN_INDEX] = Component(green);
-					channels[ChannelOrder::BLUE_INDEX] = Component(blue);
-					channels[ChannelOrder::WHITE_INDEX] = Component(white);
 
-					return (color_t(channels[0]) << 24)
-						| (color_t(channels[1]) << 16)
-						| (uint16_t(channels[2]) << 8)
-						| channels[3];
+					return (color_t(Component(red)) << ((RGBW_CHANNEL_COUNT - 1 - ChannelOrder::RED_INDEX) * 8))
+						| (color_t(Component(green)) << ((RGBW_CHANNEL_COUNT - 1 - ChannelOrder::GREEN_INDEX) * 8))
+						| (color_t(Component(blue)) << ((RGBW_CHANNEL_COUNT - 1 - ChannelOrder::BLUE_INDEX) * 8))
+						| (color_t(Component(white)) << ((RGBW_CHANNEL_COUNT - 1 - ChannelOrder::WHITE_INDEX) * 8));
 				}
 			};
 
