@@ -65,8 +65,12 @@ namespace IntegerRay
 			DriverType& Driver;
 			uint32_t TargetDuration;
 			const ColorModel::Grading::IColorGrader* Grader = nullptr;
+			uint32_t (*MicrosSource)() = nullptr;
+
+			uint32_t NowMicros() const { return MicrosSource != nullptr ? MicrosSource() : micros(); }
 
 		public:
+
 			TemplateRayEngine(TS::Scheduler& scheduler,
 				DriverType& driver, const uint32_t targetPeriodMicros = 10000)
 				: TS::Task(TASK_IMMEDIATE, TASK_FOREVER, &scheduler, false)
@@ -94,6 +98,14 @@ namespace IntegerRay
 			void SetTargetPeriod(const uint32_t targetPeriodMicros)
 			{
 				TargetDuration = targetPeriodMicros;
+			}
+
+			// Change clocks only while stopped; nullptr selects Arduino micros().
+			bool SetMicrosSource(uint32_t (*source)())
+			{
+				if (State != StateEnum::Disabled) return false;
+				MicrosSource = source;
+				return true;
 			}
 
 			void SetColorGrader(const ColorModel::Grading::IColorGrader* grader)
@@ -158,7 +170,7 @@ namespace IntegerRay
 						FrameCounter = 0;
 						State = StateEnum::DrawingClear;
 						TS::Task::enableDelayed(0);
-						LastSync = micros() - TargetDuration;
+						LastSync = NowMicros() - TargetDuration;
 					}
 					TS::Task::delay(0);
 					break;
@@ -166,7 +178,7 @@ namespace IntegerRay
 					// Frame start, clear the draw buffer to black/off before starting the animation.
 					DrawBuffer.Clear();
 					State = StateEnum::Drawing;
-					AnimationTimestamp = micros();
+					AnimationTimestamp = NowMicros();
 					TS::Task::delay(0);
 					break;
 				case StateEnum::Drawing:
@@ -191,13 +203,13 @@ namespace IntegerRay
 				case StateEnum::WaitingForPush:
 					if (Driver.IsReady())
 					{
-						const uint32_t elapsed = micros() - LastSync;
+						const uint32_t elapsed = NowMicros() - LastSync;
 						if (elapsed >= TargetDuration)
 						{
 							if (elapsed > (TargetDuration * 2))
 							{
 								// Frame took longer than the 2x target duration.
-								LastSync = micros();
+								LastSync = NowMicros();
 							}
 							else
 							{
