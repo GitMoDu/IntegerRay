@@ -70,6 +70,8 @@ namespace IntegerRay
 			uint32_t NowMicros() const { return MicrosSource != nullptr ? MicrosSource() : micros(); }
 
 		public:
+			static constexpr uint16_t NativeLedCount = Count;
+			static constexpr uint8_t NativeChannelCount = format_t::CHANNEL_COUNT;
 
 			TemplateRayEngine(TS::Scheduler& scheduler,
 				DriverType& driver, const uint32_t targetPeriodMicros = 10000)
@@ -88,6 +90,23 @@ namespace IntegerRay
 				}
 
 				return true;
+			}
+
+			/// Borrow the native output storage only while the engine is stopped.
+			/// The caller must stop using the pointer before starting or destroying the engine.
+			uint8_t* GetStoppedNativeBuffer()
+			{
+				static_assert(!DriverType::HasNativeBuffer, "Native buffer borrowing requires an external-buffer driver.");
+				return State == StateEnum::Disabled ? OutputBuffer.Get(DrawBuffer.Buffer) : nullptr;
+			}
+
+			/// Push a complete borrowed frame synchronously; do not retain it in an asynchronous driver.
+			bool PushStoppedNativeBuffer()
+			{
+				static_assert(!DriverType::HasNativeBuffer, "Native buffer borrowing requires an external-buffer driver.");
+				if (State != StateEnum::Disabled || !Driver.IsReady()) return false;
+				return Driver.SetBuffer(OutputBuffer.Get(DrawBuffer.Buffer), size_t(Count) * format_t::CHANNEL_COUNT)
+					&& Driver.Push();
 			}
 
 			void SetDrawer(IRayDrawer* drawer)
