@@ -42,7 +42,9 @@ For an external-buffer driver, `GetStoppedNativeBuffer()` borrows the engine's n
 - Adapters for external addressable LED drivers.
 
 
-## Example
+## Examples
 
 See [`examples/SimpleLight/SimpleLight.ino`](examples/SimpleLight/SimpleLight.ino) for a basic animated LED-strip setup with Adafruit, Inertia, FastLED, or NeoPixelBus adapters and compile-time conversion-mode selection.
+
+See [`examples/ColorModels`](examples/ColorModels/README.md) for a configurable 15-pixel RGB/RGBW showcase cycling through IntegerSignal HSV, Oklch, relative/pastel saturation, Evenlab, and Evenlch with optional Serial model labels.
 
