@@ -52,7 +52,7 @@ public:
 };
 
 TS::Scheduler SchedulerBase{};
-HardwareDriverType HardwareStrip{};
+Adafruit_NeoPixel HardwareStrip(LedCount, LedPin, NEO_GRB + NEO_KHZ800);
 DriverType StripDriver(HardwareStrip);
 IntegerRay::Engine::TemplateRayEngine<DriverType::color_t, LedCount,
 	IntegerRay::Engine::ConversionMode::SeparateOutputBuffer, DriverType> RayEngine(

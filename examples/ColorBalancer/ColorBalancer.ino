@@ -3,7 +3,7 @@
  *
  * Display the same reference-white pattern on two LED strips. Adjust each
  * strip's warm/cool color shift independently until their colors match on site.
- * See StripDriver.h for the Inertia adapter, LED counts, and data pins.
+ * See StripDriver.h for the Adafruit NeoPixel adapter, LED counts, and data pins.
  */
 
 #define _TASK_OO_CALLBACKS
@@ -50,8 +50,8 @@ public:
 
 TS::Scheduler SchedulerBase{};
 
-Strip1HardwareDriverType Strip1Transport{};
-Strip2HardwareDriverType Strip2Transport{};
+Adafruit_NeoPixel Strip1Transport(Strip1LedCount, Strip1DataPin, NEO_GRB + NEO_KHZ800);
+Adafruit_NeoPixel Strip2Transport(Strip2LedCount, Strip2DataPin, NEO_GRB + NEO_KHZ800);
 Strip1DriverType Strip1Driver(Strip1Transport);
 Strip2DriverType Strip2Driver(Strip2Transport);
 

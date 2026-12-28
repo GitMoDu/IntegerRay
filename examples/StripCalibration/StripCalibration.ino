@@ -6,23 +6,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Select exactly one strip adapter and output type.
-#define STRIP_CALIBRATION_INERTIA_RGBW
-//#define STRIP_CALIBRATION_INERTIA_RGB
-//#define STRIP_CALIBRATION_ADAFRUIT_RGBW
+// Select exactly one strip output type.
+#define STRIP_CALIBRATION_ADAFRUIT_RGBW
 //#define STRIP_CALIBRATION_ADAFRUIT_RGB
 
-#if (defined(STRIP_CALIBRATION_INERTIA_RGBW) + defined(STRIP_CALIBRATION_INERTIA_RGB) \
-	+ defined(STRIP_CALIBRATION_ADAFRUIT_RGBW) + defined(STRIP_CALIBRATION_ADAFRUIT_RGB)) != 1
+#if (defined(STRIP_CALIBRATION_ADAFRUIT_RGBW) + defined(STRIP_CALIBRATION_ADAFRUIT_RGB)) != 1
 #error Select exactly one StripCalibration adapter option.
 #endif
 
-#if defined(STRIP_CALIBRATION_ADAFRUIT_RGBW) || defined(STRIP_CALIBRATION_ADAFRUIT_RGB)
 #include <Adafruit_NeoPixel.h>
 #include <IntegerRayAdafruit.h>
-#else
-#include <IntegerRayInertia.h>
-#endif
 
 #include "Tcs3200.h"
 
@@ -48,25 +41,10 @@ using DriverType = IntegerRay::Adapters::Adafruit::NeoPixelDriver<
 	Adafruit_NeoPixel, StripFormat, LedCount, 1, 0, 2, 3>;
 Adafruit_NeoPixel HardwareStrip(LedCount, LedPin, NEO_GRBW + NEO_KHZ800);
 DriverType StripDriver(HardwareStrip);
-#elif defined(STRIP_CALIBRATION_ADAFRUIT_RGB)
+#else
 using DriverType = IntegerRay::Adapters::Adafruit::NeoPixelDriver<
 	Adafruit_NeoPixel, IntegerRay::ColorModel::Output::Grb, LedCount, 1, 0, 2>;
 Adafruit_NeoPixel HardwareStrip(LedCount, LedPin, NEO_GRB + NEO_KHZ800);
-DriverType StripDriver(HardwareStrip);
-#elif defined(STRIP_CALIBRATION_INERTIA_RGBW)
-using StripFormat = IntegerRay::Adapters::Inertia::IntegerRayFormat::TemplateRgbw<
-	IntegerRay::ColorModel::Output::Grbw, StripWhiteKelvin>;
-using HardwareDriverType = Inertia::Drivers::Light::LedStrip::Sk6812::Avr::BitBangRgbwDriver<LedPin, LedCount>;
-using DriverType = IntegerRay::Adapters::Inertia::StripDriver<HardwareDriverType,
-	StripFormat, IntegerRay::Adapters::Inertia::OutputFormat::Rgbw, LedCount>;
-HardwareDriverType HardwareStrip{};
-DriverType StripDriver(HardwareStrip);
-#else
-using HardwareDriverType = Inertia::Drivers::Light::LedStrip::Ws2812b::Avr::BitBangDriver<LedPin, LedCount>;
-using DriverType = IntegerRay::Adapters::Inertia::StripDriver<HardwareDriverType,
-	IntegerRay::Adapters::Inertia::IntegerRayFormat::Rgb,
-	Inertia::Drivers::Light::LedStrip::Ws2812b::OutputFormat::Grb, LedCount>;
-HardwareDriverType HardwareStrip{};
 DriverType StripDriver(HardwareStrip);
 #endif
 
@@ -137,7 +115,7 @@ internal_color_t ScaleColor(const internal_color_t color, const uint8_t gainPerc
 
 internal_color_t FullWhiteColor()
 {
-#if defined(STRIP_CALIBRATION_INERTIA_RGBW) || defined(STRIP_CALIBRATION_ADAFRUIT_RGBW)
+#if defined(STRIP_CALIBRATION_ADAFRUIT_RGBW)
 	return IntegerRay::ColorModel::Whitepoint::Planckian::GetLinearRgb(StripWhiteKelvin);
 #else
 	return IntegerRay::ColorModel::Internal::WHITE;

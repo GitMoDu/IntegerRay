@@ -21,14 +21,9 @@ Use a separate, adequately rated supply for the strip. Keep the sensor at a fixe
 
 ## Adapter selection
 
-`StripCalibration.ino` enables `STRIP_CALIBRATION_INERTIA_RGBW` by default. Comment that option and enable exactly one of:
+`StripCalibration.ino` enables `STRIP_CALIBRATION_ADAFRUIT_RGBW` by default. Comment that option and enable `STRIP_CALIBRATION_ADAFRUIT_RGB` for a 3-channel RGB strip.
 
-- `STRIP_CALIBRATION_INERTIA_RGBW`
-- `STRIP_CALIBRATION_INERTIA_RGB`
-- `STRIP_CALIBRATION_ADAFRUIT_RGBW`
-- `STRIP_CALIBRATION_ADAFRUIT_RGB`
-
-The Adafruit choices require the Adafruit NeoPixel library. For RGBW modes, `StripWhiteKelvin` selects the converter's compile-time white point; it defaults to the named 4500 K neutral-white preset.
+This example requires the Adafruit NeoPixel library. For RGBW mode, `StripWhiteKelvin` selects the converter's compile-time white point; it defaults to the named 4500 K neutral-white preset.
 
 ## Serial commands
 
